@@ -1,0 +1,796 @@
+/* =========================================================================
+   Third-party embeds restyled into the DaNico system.
+   OpenTable reservation widget + Tripleseat enquiry form.
+   Both inject their own markup, so these rules are necessarily specific.
+   ========================================================================= */
+
+/* ------------------------------------------------- OpenTable reservations */
+
+.dn-booking {
+    color: var(--dn-ink);
+}
+
+.dn-booking [id^='ot-widget-container'],
+.dn-booking #ot-reservation-widget,
+.dn-booking .ot-dtp-picker {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.dn-booking .ot-dtp-picker {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+/* the widget ships its own "Make a Reservation" heading — ours is better */
+.dn-booking .ot-title {
+    display: none !important;
+}
+
+.dn-booking .ot-dtp-picker-form {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    width: 100% !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+}
+
+.dn-booking .ot-dtp-picker-selector {
+    flex: 1 1 170px !important;
+    float: none !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 56px !important;
+    background: var(--dn-paper) !important;
+    border: 1px solid var(--dn-rule-strong) !important;
+    border-radius: 0 !important;
+    transition: border-color 0.3s var(--dn-ease);
+}
+
+.dn-booking .ot-dtp-picker-selector:hover {
+    border-color: var(--dn-ink) !important;
+}
+
+.dn-booking .ot-dtp-picker-selector-link {
+    color: var(--dn-ink) !important;
+    font-family: var(--dn-light) !important;
+    font-size: 16px !important;
+    letter-spacing: 0.01em !important;
+}
+
+.dn-booking .ot-dtp-picker-selector-link svg path {
+    fill: var(--dn-muted) !important;
+}
+
+.dn-booking .ot-dtp-picker select {
+    font-size: 16px !important;
+}
+
+.dn-booking .ot-dtp-picker select option {
+    color: #000 !important;
+    background: #fff !important;
+}
+
+.dn-booking .ot-dtp-picker-button,
+.dn-booking .ot-dtp-picker .ot-dtp-picker-form .ot-dtp-picker-button {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 210px !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    margin: 0 !important;
+    padding: 0 2.2rem !important;
+    background: var(--dn-ink) !important;
+    color: #fff !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-family: var(--dn-demi) !important;
+    font-size: 12px !important;
+    letter-spacing: 0.22em !important;
+    text-transform: uppercase !important;
+    transition: background-color 0.35s var(--dn-ease);
+}
+
+@media (hover: hover) {
+    .dn-booking .ot-dtp-picker-button:hover {
+        background: var(--dn-sage) !important;
+    }
+}
+
+.dn-booking .ot-dtp-picker-button:focus-visible {
+    outline: 2px solid var(--dn-ink) !important;
+    outline-offset: 3px !important;
+}
+
+.dn-booking .ot-dtp-picker-selector:focus-within {
+    outline: 2px solid var(--dn-ink) !important;
+    outline-offset: 2px !important;
+}
+
+@media (max-width: 640px) {
+    .dn-booking .ot-dtp-picker-selector,
+    .dn-booking .ot-dtp-picker-button,
+    .dn-booking .ot-dtp-picker .ot-dtp-picker-form .ot-dtp-picker-button {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+}
+
+.dn-booking-status:empty {
+    display: none;
+}
+
+.dn-booking-status p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--dn-body);
+}
+
+/* ------------------------------------------------ Tripleseat enquiry form */
+
+.dn-ts {
+    --ts-err: #a8231c;
+    --ts-err-bg: #fbf1f0;
+    color: var(--dn-ink);
+    font-family: var(--dn-light);
+}
+
+.dn-ts-intro {
+    display: grid;
+    gap: 12px;
+    padding-bottom: 26px;
+    margin-bottom: 30px;
+    border-bottom: 1px solid var(--dn-rule);
+}
+
+.dn-ts-intro p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--dn-body);
+}
+
+.dn-ts-hint {
+    font-family: var(--dn-demi) !important;
+    font-size: 13px !important;
+    letter-spacing: 0.02em;
+    color: var(--dn-ink) !important;
+}
+
+.dn-ts #tripleseat_link {
+    display: none;
+}
+
+.dn-ts #tripleseat_embed_form,
+.dn-ts #tripleseat_embed_form_inline {
+    color: var(--dn-ink);
+    font-family: var(--dn-light);
+}
+
+/* Flatten the legacy table layout into a stack.
+   tbody is deliberately kept out of the :is() list and given its own rule:
+   autoprefixer also emits a :-webkit-any() copy of this selector, which Blink
+   scores higher than a plain `tbody` selector, so the media query below could
+   never switch tbody to a grid. Same specificity, later rule, no fight. */
+.dn-ts #tripleseat_embed_form :is(table, tr, td) {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.dn-ts #tripleseat_embed_form tbody {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.dn-ts #tripleseat_embed_form tr {
+    margin-bottom: 20px;
+}
+
+.dn-ts #tripleseat_embed_form tr.row_first_name td + td {
+    margin-top: 20px;
+}
+
+.dn-ts #tripleseat_embed_form :is(tr.row_phone_number, tr.row_time) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 12px;
+}
+
+.dn-ts #tripleseat_embed_form tr.row_phone_number {
+    grid-template-columns: minmax(0, 1fr) 6.5rem;
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) h2 {
+    margin: 0 0 4px;
+    font-family: var(--dn-demi);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--dn-muted);
+}
+
+.dn-ts #tripleseat_embed_form tr.row_details_header {
+    margin-top: 36px;
+}
+
+/* Two columns once there is room. The vendor stacks all fifteen rows, which
+   made the panel 1350px tall — first/last name alone took 182px for two
+   fields. Rows that need the full measure (headings, consent text, the
+   textarea, the two time fields, submit) opt back out; the rest pair up in
+   DOM order, so the tab order still follows what you see. */
+@media (min-width: 860px) {
+    .dn-ts #tripleseat_embed_form tbody {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 16px;
+        row-gap: 20px;
+        align-items: start;
+    }
+
+    .dn-ts #tripleseat_embed_form tbody > tr {
+        margin-bottom: 0;
+    }
+
+    .dn-ts
+        #tripleseat_embed_form
+        tbody
+        > tr:is(
+            .row_contact_header,
+            .row_details_header,
+            .row_first_name,
+            .row_email_opt_out,
+            .row_gdpr_consent,
+            .row_time,
+            .row_additional_information,
+            .row_submit
+        ) {
+        grid-column: 1 / -1;
+    }
+
+    /* First and Last beside each other instead of stacked */
+    .dn-ts #tripleseat_embed_form tr.row_first_name {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 16px;
+    }
+
+    .dn-ts #tripleseat_embed_form tr.row_first_name td + td {
+        margin-top: 0;
+    }
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) label {
+    float: none;
+    display: block;
+    margin: 0 0 8px;
+    font-family: var(--dn-text);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--dn-ink);
+    cursor: pointer;
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) label span.required {
+    margin-left: 2px;
+    color: var(--dn-muted);
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) label em {
+    display: block;
+    margin-top: 3px;
+    font-style: normal;
+    font-size: 13px;
+    color: var(--dn-muted);
+}
+
+.dn-ts
+    :is(#tripleseat_embed_form, #tripleseat_embed_form_inline)
+    :is(input[type='text'], input:not([type]), select, textarea) {
+    float: none;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-height: 54px;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid var(--dn-rule-strong);
+    border-radius: 0;
+    background-color: var(--dn-paper);
+    box-shadow: none;
+    color: var(--dn-ink);
+    font-family: var(--dn-light);
+    font-size: 16px;
+    line-height: 1.4;
+    transition: border-color 0.3s var(--dn-ease);
+}
+
+.dn-ts
+    :is(#tripleseat_embed_form, #tripleseat_embed_form_inline)
+    :is(#lead_guest_count, #lead_phone_number, #lead_phone_number_extension) {
+    width: 100%;
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) textarea {
+    min-height: 104px;
+    padding: 14px;
+    resize: vertical;
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) textarea.lead_referral_source_other {
+    min-height: 96px;
+    margin-top: 10px;
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) select {
+    appearance: none;
+    cursor: pointer;
+    padding-right: 44px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%236e6e6e' stroke-width='1.4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px 16px;
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) input.hasDatepicker,
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) input#dp_lead_event_date {
+    width: 100%;
+    padding-left: 44px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cg fill='none' stroke='%236e6e6e' stroke-width='1.3'%3E%3Crect x='2' y='3.5' width='14' height='12.5'/%3E%3Cpath d='M2 7.5h14M6 1.5v4M12 1.5v4'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 14px center;
+    background-size: 18px 18px;
+}
+
+.dn-ts
+    :is(#tripleseat_embed_form, #tripleseat_embed_form_inline)
+    :is(input.timeselect_input, #lead_start_time, #lead_end_time) {
+    width: 100%;
+    padding-left: 44px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cg fill='none' stroke='%236e6e6e' stroke-width='1.3'%3E%3Ccircle cx='9' cy='9' r='7'/%3E%3Cpath d='M9 4.5V9l3 2'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 14px center;
+    background-size: 18px 18px;
+}
+
+@media (hover: hover) {
+    .dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) :is(input[type='text'], select, textarea):hover {
+        border-color: var(--dn-ink);
+    }
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) :is(input, select, textarea):focus-visible {
+    border-color: var(--dn-ink);
+    outline: 2px solid var(--dn-ink);
+    outline-offset: 2px;
+}
+
+/* checkboxes */
+.dn-ts #tripleseat_embed_form :is(tr.row_email_opt_out, tr.row_gdpr_consent) td {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.dn-ts #tripleseat_embed_form tr.row_email_opt_out {
+    margin-bottom: 12px;
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) input[type='checkbox'] {
+    appearance: none;
+    float: none;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin: 0 0 0 -11px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect x='0.5' y='0.5' width='21' height='21' fill='%23fff' stroke='%23c9c7c3'/%3E%3C/svg%3E")
+        50% / 22px 22px no-repeat;
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) input[type='checkbox']:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect width='22' height='22' fill='%23000'/%3E%3Cpath d='M5.5 11.5l3.5 3.5 7.5-8' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E");
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) input[type='checkbox']:focus-visible {
+    outline: 2px solid var(--dn-ink);
+    outline-offset: -9px;
+}
+
+.dn-ts #tripleseat_embed_form :is(tr.row_email_opt_out, tr.row_gdpr_consent) label {
+    flex: auto;
+    margin: 0;
+    padding-top: 11px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--dn-body);
+}
+
+.dn-ts #tripleseat_embed_form tr.row_gdpr_consent label a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) .g-recaptcha {
+    min-height: 78px;
+    margin: 8px 0 14px;
+}
+
+/* submit */
+.dn-ts #tripleseat_embed_form #lead_form_submit {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) #lead_submit {
+    float: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 56px;
+    margin: 18px 0 0;
+    padding: 0 2.2rem;
+    appearance: none;
+    border: 0;
+    border-radius: 0;
+    background: var(--dn-ink);
+    color: #fff;
+    font-family: var(--dn-demi);
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+        background-color 0.35s var(--dn-ease),
+        opacity 0.2s var(--dn-ease);
+}
+
+@media (hover: hover) {
+    .dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) #lead_submit:hover {
+        background: var(--dn-sage);
+    }
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) #lead_submit:focus-visible {
+    outline: 2px solid var(--dn-ink);
+    outline-offset: 3px;
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) #lead_submit[disabled] {
+    opacity: 0.55;
+    cursor: progress;
+}
+
+@media (min-width: 760px) {
+    .dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) #lead_submit {
+        align-self: flex-start;
+        width: auto;
+        min-width: 240px;
+    }
+}
+
+/* the vendor spinner is a background gif; replace with a quiet bar */
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) #submit_spinner {
+    display: block !important;
+    visibility: hidden;
+    float: none;
+    position: relative;
+    width: 100%;
+    max-width: 240px;
+    height: 2px;
+    margin: 12px 0 0;
+    overflow: hidden;
+    background-image: none;
+    background-color: rgb(0 0 0 / 0.12);
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) #submit_spinner::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    background: var(--dn-ink);
+}
+
+.dn-ts[data-state='sending'] :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) #submit_spinner {
+    visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes dn-ts-bar {
+        from {
+            transform: translateX(-100%);
+        }
+        to {
+            transform: translateX(250%);
+        }
+    }
+    .dn-ts[data-state='sending'] :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) #submit_spinner::after {
+        animation: dn-ts-bar 1.1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+}
+
+.dn-ts #tripleseat_embed_form #lead_form_submit a {
+    float: none;
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: 44px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--dn-faint);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+/* errors */
+.dn-ts .errorExplanation {
+    width: auto;
+    margin: 0 0 24px;
+    padding: 16px 18px;
+    border: 1px solid var(--ts-err);
+    background: var(--ts-err-bg);
+    color: var(--dn-ink);
+    font-family: var(--dn-light);
+}
+
+.dn-ts .errorExplanation h2 {
+    margin: 0 0 6px;
+    color: var(--ts-err);
+    font-family: var(--dn-text);
+    font-size: 15px;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.dn-ts .errorExplanation :is(p, li) {
+    margin: 0 0 6px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.dn-ts .errorExplanation ul {
+    margin: 0;
+    padding-left: 18px;
+    list-style: outside;
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) :is(input.error, select.error, textarea.error) {
+    border-width: 2px;
+    border-color: var(--ts-err);
+    background-color: var(--ts-err-bg);
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) span.help-block.danger {
+    display: block;
+    margin-top: 6px;
+    color: var(--ts-err);
+    font-size: 14px;
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) img.fa-exclamation-triangle {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin: 0 6px 0 0;
+    vertical-align: -1px;
+}
+
+.dn-ts :is(#tripleseat_embed_form, #tripleseat_embed_form_inline) .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    clip: rect(0 0 0 0);
+}
+
+.dn-ts-status {
+    margin: 14px 0 0;
+    min-height: 1.5em;
+    font-size: 14px;
+    color: var(--dn-body);
+}
+
+/* thank-you state */
+.dn-ts[data-state='sent'] .dn-ts-stage {
+    display: none;
+}
+
+.dn-ts-thanks:empty {
+    display: none;
+}
+
+.dn-ts-thanks h3 {
+    margin: 0;
+    font-family: var(--dn-display);
+    font-weight: 400;
+    font-size: clamp(24px, 2.4vw, 34px);
+    line-height: 1.15;
+    color: var(--dn-ink);
+}
+
+.dn-ts-thanks p {
+    max-width: 40ch;
+    margin: 14px 0 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--dn-body);
+}
+
+/* jQuery UI datepicker + time dropdown the widget mounts on the page */
+body #ui-datepicker-div {
+    z-index: 95 !important;
+    width: min(320px, 100vw - 32px);
+    padding: 12px;
+    border: 1px solid var(--dn-rule-strong, #c9c7c3);
+    border-radius: 0;
+    background: #fff;
+    box-shadow: 0 10px 28px rgb(0 0 0 / 0.14);
+    color: #000;
+    font-family: var(--dn-light);
+    font-size: 15px;
+}
+
+body #ui-datepicker-div .ui-widget-header {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: #000;
+    font-weight: 400;
+}
+
+body #ui-datepicker-div .ui-datepicker-title {
+    font-size: 15px;
+    line-height: 40px;
+}
+
+body #ui-datepicker-div :is(.ui-datepicker-prev, .ui-datepicker-next) {
+    top: 12px;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+body #ui-datepicker-div table {
+    margin: 4px 0 0;
+    font-size: 14px;
+}
+
+body #ui-datepicker-div th {
+    padding: 6px 0;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #9a9792;
+}
+
+body #ui-datepicker-div td {
+    padding: 1px;
+}
+
+body #ui-datepicker-div td :is(a, span) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: #000;
+    text-align: center;
+}
+
+body #ui-datepicker-div td a:hover {
+    background: #f2f1ef;
+}
+
+body #ui-datepicker-div td .ui-state-highlight {
+    box-shadow: inset 0 0 0 1px #000;
+}
+
+body #ui-datepicker-div td .ui-state-active {
+    background: #000;
+    color: #fff;
+}
+
+body #ui-datepicker-div .ui-state-disabled {
+    opacity: 0.35;
+}
+
+body div.timeselect {
+    z-index: 95 !important;
+    width: 160px;
+    height: 220px;
+    border: 1px solid var(--dn-rule-strong, #c9c7c3);
+    background: #fff;
+    box-shadow: 0 10px 28px rgb(0 0 0 / 0.14);
+    font-family: var(--dn-light);
+    overscroll-behavior: contain;
+}
+
+body div.timeselect a {
+    display: flex;
+    align-items: center;
+    height: auto;
+    min-height: 40px;
+    padding: 0 16px;
+    color: #000;
+    font-size: 15px;
+    line-height: 1.2;
+}
+
+body div.timeselect a.hover,
+body div.timeselect a:hover {
+    background: #000;
+    color: #fff;
+}
+
+/* keep the datepicker anchored to its field inside our panel */
+.dn-ts #tripleseat_embed_form td:has(> #dp_lead_event_date) {
+    position: relative;
+}
+
+.dn-ts #ui-datepicker-div {
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    width: min(320px, 100vw - 40px) !important;
+    margin-top: 6px;
+}
+
+.dn-ts #tripleseat_embed_form #ui-datepicker-div table {
+    display: table;
+    width: 100%;
+    margin: 4px 0 0;
+}
+
+.dn-ts #tripleseat_embed_form #ui-datepicker-div thead {
+    display: table-header-group;
+}
+
+.dn-ts #tripleseat_embed_form #ui-datepicker-div tbody {
+    display: table-row-group;
+    width: auto;
+}
+
+.dn-ts #tripleseat_embed_form #ui-datepicker-div tr {
+    display: table-row;
+    width: auto;
+    margin: 0;
+}
+
+.dn-ts #tripleseat_embed_form #ui-datepicker-div :is(td, th) {
+    display: table-cell;
+    width: auto;
+    margin: 0;
+    padding: 1px;
+}

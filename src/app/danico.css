@@ -1,0 +1,1776 @@
+/* =========================================================================
+   DaNico — design system
+   Derived from danicotoronto.com: white ground, full-bleed photography,
+   uppercase geometric sans, FreightDisp serif accents, muted warm greys.
+   ========================================================================= */
+
+:root {
+    /* ink */
+    --dn-paper: #ffffff;
+    --dn-paper-2: #f7f6f4;
+    --dn-ink: #000000;
+    --dn-body: #6e6e6e;
+    --dn-muted: #9a9792;
+    --dn-faint: #b2b2b2;
+    --dn-sage: #52564c;
+    --dn-rule: #e3e3e3;
+    --dn-rule-strong: #c9c7c3;
+
+    /* type — fallbacks inside var() so a missing variable can never invalidate
+       the whole declaration and drop us to an inherited font */
+    --dn-display: var(--font-dn-display, 'Freight Display'), Georgia, 'Times New Roman', serif;
+    --dn-text: var(--font-dn-text, 'Futura'), 'Century Gothic', 'Avenir Next', sans-serif;
+    --dn-light: var(--font-dn-light, 'Futura'), 'Century Gothic', 'Avenir Next', sans-serif;
+    --dn-demi: var(--font-dn-demi, 'Futura'), 'Century Gothic', 'Avenir Next', sans-serif;
+
+    /* rhythm */
+    --dn-gutter: clamp(20px, 5vw, 72px);
+    --dn-max: 1360px;
+    /* shell content box → viewport edge, used by full-bleed figures */
+    --dn-edge: calc((100vw - min(var(--dn-max), 100vw)) / 2 + var(--dn-gutter));
+    --dn-section: clamp(72px, 11vw, 150px);
+    --dn-header-h: 84px;
+
+    /* motion */
+    --dn-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Damask tile, used by the private-events section alone (.dn-textured).
+       That band sits on its own paper tone, so the pattern reads there without
+       muddying the white editorial sections.
+       Off until the file exists — layout.tsx switches it on, so there is no
+       404 while it is missing. The tile is itself near-white (median luminance
+       236), so it needs more than the usual few percent to register at all:
+       at 0.05 its darkest florals landed on 252 against 255. */
+    --dn-texture: none;
+    --dn-texture-opacity: 0.1;
+}
+
+@media (max-width: 900px) {
+    :root {
+        --dn-header-h: 64px;
+    }
+}
+
+/* ------------------------------------------------------------------ base */
+
+html {
+    /* Lenis owns scrolling and anchor jumps; native smooth would fight it */
+    scroll-behavior: auto;
+    -webkit-text-size-adjust: 100%;
+}
+
+body.dn {
+    background: var(--dn-paper);
+    color: var(--dn-body);
+    font-family: var(--dn-light);
+    font-size: 17px;
+    line-height: 1.65;
+    letter-spacing: 0.01em;
+    overflow-x: clip;
+}
+
+.dn ::selection {
+    background: var(--dn-ink);
+    color: var(--dn-paper);
+}
+
+.dn :focus-visible {
+    outline: 2px solid var(--dn-ink);
+    outline-offset: 3px;
+}
+
+/* Lenis drives scrollTop itself, so a modal has to stop it rather than just
+   hiding overflow — the class is the belt, lenis.stop() is the braces. */
+html.dn-locked,
+html.dn-locked body {
+    overflow: hidden;
+}
+
+.dn-shell {
+    width: 100%;
+    max-width: var(--dn-max);
+    margin-inline: auto;
+    padding-inline: var(--dn-gutter);
+}
+
+.dn-section {
+    padding-block: var(--dn-section);
+}
+
+.dn-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ typography */
+
+.dn-eyebrow {
+    font-family: var(--dn-demi);
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--dn-muted);
+    margin: 0;
+}
+
+.dn-title {
+    font-family: var(--dn-text);
+    font-size: clamp(21px, 2.3vw, 30px);
+    line-height: 1.25;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dn-ink);
+    margin: 0;
+    text-wrap: balance;
+}
+
+.dn-display {
+    font-family: var(--dn-display);
+    font-weight: 400;
+    color: var(--dn-ink);
+    letter-spacing: -0.01em;
+    line-height: 1.02;
+    margin: 0;
+    text-wrap: balance;
+}
+
+.dn-lede {
+    font-family: var(--dn-light);
+    font-size: clamp(17px, 1.35vw, 20px);
+    line-height: 1.7;
+    color: var(--dn-body);
+    margin: 0;
+    max-width: 46ch;
+}
+
+.dn-body {
+    margin: 0;
+    color: var(--dn-body);
+}
+
+.dn-rule {
+    border: 0;
+    border-top: 1px solid var(--dn-rule);
+    margin: 0;
+}
+
+.dn-link {
+    font-family: var(--dn-display);
+    font-size: 14px;
+    line-height: 1.6;
+    letter-spacing: 0.25px;
+    text-transform: uppercase;
+    color: var(--dn-muted);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    transition: color 0.3s var(--dn-ease);
+}
+
+.dn-link::after {
+    content: '';
+    width: 1.6em;
+    height: 1px;
+    background: currentColor;
+    transition: width 0.35s var(--dn-ease);
+}
+
+.dn-link:hover,
+.dn-link:focus-visible {
+    color: var(--dn-ink);
+}
+
+.dn-link:hover::after {
+    width: 2.6em;
+}
+
+.dn-inline {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    text-decoration-color: var(--dn-rule-strong);
+    transition: text-decoration-color 0.3s var(--dn-ease);
+}
+
+.dn-inline:hover {
+    text-decoration-color: currentColor;
+}
+
+/* --------------------------------------------------------------- buttons */
+
+.dn-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7em;
+    min-height: 56px;
+    padding: 0 2.2rem;
+    border: 1px solid transparent;
+    border-radius: 0;
+    font-family: var(--dn-demi);
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 0.35s var(--dn-ease),
+        color 0.35s var(--dn-ease),
+        border-color 0.35s var(--dn-ease);
+}
+
+.dn-btn-solid {
+    background: var(--dn-ink);
+    color: var(--dn-paper);
+}
+
+.dn-btn-solid:hover {
+    background: var(--dn-sage);
+}
+
+.dn-btn-ghost {
+    background: transparent;
+    color: var(--dn-ink);
+    border-color: var(--dn-rule-strong);
+}
+
+.dn-btn-ghost:hover {
+    border-color: var(--dn-ink);
+    background: var(--dn-ink);
+    color: var(--dn-paper);
+}
+
+.dn-btn-light {
+    background: transparent;
+    color: #fff;
+    border-color: rgb(255 255 255 / 0.55);
+}
+
+.dn-btn-light:hover {
+    background: #fff;
+    color: var(--dn-ink);
+    border-color: #fff;
+}
+
+/* ---------------------------------------------------------------- header */
+
+.dn-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    height: var(--dn-header-h);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding-inline: clamp(16px, 3vw, 34px);
+    color: #fff;
+    transition:
+        background-color 0.4s var(--dn-ease),
+        color 0.4s var(--dn-ease),
+        box-shadow 0.4s var(--dn-ease);
+}
+
+.dn-header[data-solid='true'] {
+    background: var(--dn-paper);
+    color: var(--dn-ink);
+    box-shadow: 0 1px 0 var(--dn-rule);
+}
+
+.dn-header::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -48px 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0));
+    transition: opacity 0.4s var(--dn-ease);
+}
+
+.dn-header[data-solid='true']::before {
+    opacity: 0;
+}
+
+.dn-nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 1.8vw, 30px);
+}
+
+.dn-nav a {
+    font-family: var(--dn-demi);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: inherit;
+    text-decoration: none;
+    opacity: 0.78;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    transition: opacity 0.3s var(--dn-ease);
+}
+
+.dn-nav a:hover {
+    opacity: 1;
+}
+
+.dn-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-self: center;
+    min-height: 44px;
+}
+
+.dn-mark img {
+    height: clamp(30px, 3.4vw, 44px);
+    width: auto;
+    display: block;
+    transition: filter 0.4s var(--dn-ease);
+}
+
+/* the signature artwork is white; invert it once the bar turns to paper */
+.dn-header[data-solid='true'] .dn-mark img {
+    filter: invert(1);
+}
+
+.dn-header-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 18px;
+}
+
+.dn-reserve-link {
+    font-family: var(--dn-demi);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: inherit;
+    text-decoration: none;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7em;
+    transition: opacity 0.3s var(--dn-ease);
+}
+
+.dn-reserve-link::after {
+    content: '';
+    width: 22px;
+    height: 1px;
+    background: currentColor;
+    transition: width 0.35s var(--dn-ease);
+}
+
+.dn-reserve-link:hover::after {
+    width: 34px;
+}
+
+.dn-burger {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -11px;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+@media (max-width: 900px) {
+    .dn-nav {
+        display: none;
+    }
+    .dn-burger {
+        display: inline-flex;
+    }
+}
+
+/* on a phone the sticky dock carries booking, so the header keeps just the
+   burger and the centred signature — the label would crowd the mark */
+@media (max-width: 620px) {
+    .dn-reserve-link {
+        display: none;
+    }
+}
+
+/* mobile sheet */
+.dn-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: var(--dn-paper);
+    display: flex;
+    flex-direction: column;
+    padding: clamp(18px, 5vw, 32px);
+    animation: dn-fade 0.3s var(--dn-ease);
+}
+
+@keyframes dn-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.dn-sheet-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+}
+
+.dn-sheet nav {
+    display: grid;
+    gap: 2px;
+    margin-top: auto;
+    margin-bottom: auto;
+}
+
+.dn-sheet nav a {
+    font-family: var(--dn-display);
+    font-size: clamp(32px, 11vw, 54px);
+    line-height: 1.18;
+    color: var(--dn-ink);
+    text-decoration: none;
+}
+
+.dn-sheet-foot {
+    display: grid;
+    gap: 14px;
+    border-top: 1px solid var(--dn-rule);
+    padding-top: 22px;
+}
+
+/* ------------------------------------------------------------------ hero */
+
+.dn-hero {
+    position: relative;
+    min-height: 100svh;
+    /* content row then strip row: as real grid rows the logo strip can never
+       paint over the hero copy, which it did on short viewports when it was
+       absolutely positioned */
+    display: grid;
+    grid-template-rows: 1fr auto;
+    /* minmax(0,…) not 1fr: the logo loop's track is max-content and several
+       thousand pixels wide, and an auto column would size itself to that and
+       shove the hero copy off the side of the screen */
+    grid-template-columns: minmax(0, 1fr);
+    isolation: isolate;
+    /* the photo is inset -8%, so without this it hangs 8% past the hero and
+       paints over whatever follows — it did exactly that over the booking bar */
+    overflow: hidden;
+    color: #fff;
+}
+
+.dn-hero-photo {
+    position: absolute;
+    /* over-scanned top and bottom so the parallax drift keeps the frame full */
+    inset: -8% 0;
+    z-index: -2;
+    will-change: transform;
+}
+
+.dn-hero-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* The room is bright and busy in the middle, exactly where the type sits, so
+   the scrim is weighted to the centre rather than only the edges. */
+.dn-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(66% 54% at 50% 48%, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0) 78%),
+        linear-gradient(to bottom, rgb(0 0 0 / 0.52) 0%, rgb(0 0 0 / 0.3) 28%, rgb(0 0 0 / 0.88) 100%);
+}
+
+.dn-hero-inner {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    text-align: center;
+    gap: clamp(14px, 1.8vw, 24px);
+    /* heavily weighted to the top: the stack is centred in what is left, so
+       this is what carries the signature down toward the middle of the frame
+       and settles the copy under it */
+    padding-block: clamp(120px, 22vh, 240px) clamp(16px, 2vh, 28px);
+}
+
+.dn-hero-sig {
+    width: clamp(250px, 34vw, 470px);
+    height: auto;
+    display: block;
+    /* the signature sits near the optical centre of the frame and the rest of
+       the copy settles below it, rather than the whole stack centring as one */
+    margin-bottom: clamp(22px, 4vh, 44px);
+}
+
+.dn-hero-place {
+    margin: 0;
+    font-family: var(--dn-demi);
+    font-size: clamp(10px, 0.85vw, 12px);
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+.dn-hero-place span {
+    margin-inline: 0.5em;
+    opacity: 0.55;
+}
+
+.dn-hero-lines {
+    display: grid;
+    gap: 6px;
+    max-width: 48ch;
+}
+
+.dn-hero-lines p {
+    margin: 0;
+    font-family: var(--dn-light);
+    font-size: clamp(16px, 1.3vw, 20px);
+    line-height: 1.5;
+    color: #fff;
+}
+
+.dn-btn-hero {
+    margin-top: clamp(8px, 1.4vw, 18px);
+    background: #fff;
+    color: var(--dn-ink);
+    border-color: #fff;
+}
+
+.dn-btn-hero:hover {
+    background: var(--dn-sage);
+    border-color: var(--dn-sage);
+    color: #fff;
+}
+
+/* ------------------------------------------------------------ logo strip */
+
+.dn-strip {
+    /* a soft rise out of the photo, not a hard black bar */
+    background: linear-gradient(to top, rgb(0 0 0 / 0.68) 0%, rgb(0 0 0 / 0.42) 60%, rgb(0 0 0 / 0) 100%);
+    padding-block: clamp(22px, 3vw, 40px) clamp(16px, 2vw, 26px);
+}
+
+.dn-accolades {
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.dn-accolade-track {
+    display: flex;
+    width: max-content;
+    animation: dn-accolades 72s linear infinite;
+}
+
+@keyframes dn-accolades {
+    to {
+        /* exactly one of the three copies: the seam never shows */
+        transform: translate3d(-33.3333%, 0, 0);
+    }
+}
+
+.dn-accolade-row {
+    list-style: none;
+    margin: 0;
+    /* the right padding IS the seam gap — where the last logo of one copy meets
+       the first of the next — so it has to match `gap` exactly, or that one
+       joint reads tighter than every other */
+    padding: 0 clamp(52px, 7vw, 128px) 0 0;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: clamp(52px, 7vw, 128px);
+}
+
+.dn-accolade {
+    display: grid;
+    place-items: center;
+    flex: none;
+}
+
+/* The files are trimmed to their ink with the same relative padding, so a
+   single gap value now reads as a single gap. Height normalises the badges;
+   max-width reins in the wide wordmarks, which would otherwise tower over
+   them at the same height. */
+.dn-accolade-logo {
+    width: auto;
+    max-width: clamp(84px, 9vw, 124px);
+    height: clamp(46px, 5vw, 76px);
+    object-fit: contain;
+    opacity: 0.92;
+}
+
+@media (max-width: 900px) {
+    .dn-strip {
+        background: var(--dn-ink);
+        padding-block: clamp(20px, 5vw, 30px);
+    }
+
+    .dn-hero {
+        min-height: auto;
+    }
+
+    .dn-hero-inner {
+        min-height: 100svh;
+        padding-block: clamp(96px, 16vh, 150px) clamp(40px, 8vh, 70px);
+    }
+
+    .dn-accolade-row {
+        gap: clamp(34px, 9vw, 60px);
+        padding-right: clamp(34px, 9vw, 60px);
+    }
+}
+
+/* --------------------------------------------------------------- reserve */
+
+.dn-reserve {
+    background: var(--dn-paper);
+    border-bottom: 1px solid var(--dn-rule);
+}
+
+/* deliberately compact: this is a booking bar, not a chapter */
+.dn-reserve-inner {
+    display: grid;
+    gap: clamp(12px, 1.3vw, 17px);
+    justify-items: center;
+    text-align: center;
+    padding-block: clamp(18px, 2vw, 28px);
+}
+
+.dn-reserve-head {
+    display: grid;
+    gap: 5px;
+    justify-items: center;
+}
+
+/* a touch smaller than a section heading — it labels a control */
+.dn-reserve .dn-title {
+    font-size: clamp(16px, 1.5vw, 20px);
+}
+
+.dn-reserve .dn-eyebrow {
+    font-size: 10px;
+}
+
+.dn-reserve-alt {
+    font-size: 14px;
+}
+
+.dn-booking {
+    width: 100%;
+    max-width: 760px;
+    min-height: 120px;
+}
+
+.dn-reserve-alt {
+    font-size: 15px;
+    color: var(--dn-muted);
+    margin: 0;
+}
+
+/* ------------------------------------------------------------- split row */
+
+.dn-split {
+    display: grid;
+    gap: clamp(34px, 5vw, 80px);
+    align-items: center;
+}
+
+@media (min-width: 900px) {
+    .dn-split {
+        grid-template-columns: 1fr 1fr;
+    }
+    .dn-split[data-flip='true'] > :first-child {
+        order: 2;
+    }
+}
+
+.dn-figure {
+    position: relative;
+    overflow: hidden;
+    background: var(--dn-paper-2);
+}
+
+.dn-figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.dn-figure[data-ratio='portrait'] {
+    aspect-ratio: 4 / 5;
+}
+
+.dn-figure[data-ratio='landscape'] {
+    aspect-ratio: 5 / 4;
+}
+
+/* let a split image run off the edge of the screen rather than stopping at
+   the shell gutter — the photography should feel bigger than the column.
+   --dn-edge is the distance from the shell's content box to the viewport
+   edge: the centring margin plus the gutter, at any width. */
+@media (min-width: 900px) {
+    .dn-figure[data-bleed='left'] {
+        margin-left: calc(-1 * var(--dn-edge));
+        width: calc(100% + var(--dn-edge));
+    }
+
+    .dn-figure[data-bleed='right'] {
+        margin-right: calc(-1 * var(--dn-edge));
+        width: calc(100% + var(--dn-edge));
+    }
+}
+
+.dn-figure[data-ratio='event'] {
+    aspect-ratio: 3 / 2;
+}
+
+.dn-event-column {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: clamp(16px, 2vw, 28px);
+}
+
+/* parallax layer inside a framed figure */
+.dn-figure[data-parallax] {
+    position: relative;
+}
+
+.dn-figure[data-parallax] img {
+    position: absolute;
+    inset: -8% 0;
+    height: 116%;
+    will-change: transform;
+}
+
+.dn-copy {
+    display: grid;
+    gap: clamp(16px, 1.8vw, 24px);
+    align-content: start;
+}
+
+/* cap the measure on prose only — images in this column run full width */
+.dn-copy > :is(p, h2, h3, ul, dl, hr) {
+    max-width: 54ch;
+}
+
+.dn-copy > :is(.dn-figure, .dn-event-stack, .dn-visit-grid, .dn-menu-cta) {
+    max-width: none;
+}
+
+/* ------------------------------------------------------------------ menu */
+
+/* the whole menu is meant to sit inside one screen on desktop, so the type
+   and the rhythm here are deliberately tighter than the rest of the page */
+.dn-menu {
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    padding-block: clamp(56px, 8vh, 100px);
+}
+
+.dn-menu-layout {
+    display: grid;
+    gap: clamp(26px, 3vw, 54px);
+}
+
+@media (min-width: 1100px) {
+    .dn-menu-layout {
+        grid-template-columns: minmax(0, 0.34fr) minmax(0, 1fr);
+        align-items: stretch;
+    }
+}
+
+.dn-menu-art {
+    position: relative;
+    overflow: hidden;
+    background: var(--dn-paper-2);
+    aspect-ratio: 3 / 2;
+}
+
+@media (min-width: 1100px) {
+    .dn-menu-art {
+        /* fixed, not stretched: otherwise the tab with the longest list
+           decides the height and the plate changes size as you switch */
+        aspect-ratio: auto;
+        height: min(68svh, 640px);
+        align-self: start;
+    }
+}
+
+.dn-menu-art-img {
+    opacity: 0;
+    transition: opacity 0.7s var(--dn-ease);
+}
+
+.dn-menu-art-img[data-on='true'] {
+    opacity: 1;
+}
+
+.dn-menu-body {
+    display: grid;
+    align-content: start;
+    gap: clamp(14px, 1.8vh, 24px);
+}
+
+.dn-menu-head {
+    display: grid;
+    gap: 10px;
+}
+
+.dn-tablist {
+    display: flex;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: clamp(16px, 2.6vw, 40px);
+    border-bottom: 1px solid var(--dn-rule);
+}
+
+.dn-tab {
+    position: relative;
+    min-height: 46px;
+    padding: 0 2px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font-family: var(--dn-demi);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--dn-faint);
+    transition: color 0.3s var(--dn-ease);
+}
+
+.dn-tab:hover {
+    color: var(--dn-body);
+}
+
+.dn-tab[aria-selected='true'] {
+    color: var(--dn-ink);
+}
+
+.dn-tab[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px 0;
+    height: 2px;
+    background: var(--dn-ink);
+}
+
+/* the three panels share one cell, so the tallest holds the height */
+.dn-menu-scroll {
+    display: grid;
+}
+
+.dn-menu-scroll > [role='tabpanel'] {
+    grid-area: 1 / 1;
+    align-self: start;
+    transition: opacity 0.45s var(--dn-ease);
+}
+
+.dn-menu-scroll > [role='tabpanel'][data-on='false'] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.dn-groups {
+    display: grid;
+    gap: clamp(22px, 2.4vw, 36px);
+}
+
+@media (min-width: 900px) {
+    .dn-groups[data-count='3'] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .dn-groups[data-count='1'] .dn-dishes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: clamp(26px, 3vw, 48px);
+    }
+}
+
+.dn-group-h {
+    font-family: var(--dn-demi);
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--dn-muted);
+    margin: 0 0 14px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--dn-rule);
+}
+
+.dn-dishes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: clamp(11px, 1.3vh, 16px);
+    align-content: start;
+}
+
+.dn-dish-name {
+    display: block;
+    font-family: var(--dn-display);
+    font-weight: 400;
+    font-size: clamp(15px, 1.05vw, 17px);
+    line-height: 1.25;
+    color: var(--dn-ink);
+}
+
+.dn-dish-detail {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--dn-light);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--dn-body);
+}
+
+.dn-menu-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--dn-rule);
+}
+
+.dn-menu-note {
+    margin: 0;
+    font-family: var(--dn-display);
+    font-size: clamp(15px, 1.2vw, 19px);
+    line-height: 1.3;
+    color: var(--dn-ink);
+}
+
+.dn-menu-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.dn-menu-cta .dn-btn {
+    min-height: 48px;
+    padding: 0 1.7rem;
+}
+
+/* --------------------------------------------------------------- marquee */
+
+.dn-marquee {
+    overflow: hidden;
+    background: transparent;
+    padding-block: clamp(18px, 2.2vw, 32px);
+}
+
+.dn-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: dn-marquee 110s linear infinite;
+}
+
+.dn-marquee[data-direction='rtl'] .dn-marquee-track {
+    animation-direction: reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dn-marquee-track,
+    .dn-accolade-track {
+        animation: none;
+    }
+}
+
+@keyframes dn-marquee {
+    to {
+        /* exactly one copy of the row: the seam never shows */
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+.dn-marquee-row {
+    display: flex;
+    gap: clamp(10px, 1.2vw, 18px);
+    margin: 0;
+    padding: 0 clamp(5px, 0.6vw, 9px);
+    list-style: none;
+}
+
+.dn-marquee-row li {
+    position: relative;
+    flex: none;
+    width: clamp(260px, 34vw, 520px);
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #ddd9d4;
+}
+
+.dn-marquee-row li button {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+    z-index: 1;
+}
+
+.dn-marquee-row li button:focus-visible {
+    outline: 3px solid var(--dn-ink);
+    outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dn-marquee {
+        overflow-x: auto;
+    }
+
+    .dn-marquee-track {
+        animation: none;
+    }
+}
+
+/* --------------------------------------------------------------- gallery */
+
+.dn-gallery {
+    background: var(--dn-paper);
+    /* the story opens on a full-height photo right below, so the grid needs
+       far less air under it than a section that lands on more type */
+    padding-bottom: clamp(26px, 3.4vw, 56px);
+}
+
+.dn-gallery-head {
+    display: grid;
+    gap: 14px;
+    justify-items: center;
+    text-align: center;
+    margin-bottom: clamp(26px, 3.2vw, 44px);
+}
+
+.dn-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(10px, 1.4vw, 20px);
+}
+
+.dn-cell {
+    position: relative;
+    overflow: hidden;
+    background: #ddd9d4;
+    aspect-ratio: 4 / 5;
+}
+
+@media (min-width: 760px) {
+    .dn-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .dn-cell {
+        grid-column: span var(--span, 4);
+        aspect-ratio: var(--ratio, 4 / 3);
+    }
+
+    .dn-cell[data-span='6'] {
+        --span: 6;
+    }
+
+    .dn-cell[data-span='4'] {
+        --span: 4;
+    }
+
+    /* The closing row is one portrait beside this. Column gaps break the
+       proportion between two fixed aspect-ratios, so instead of trying to
+       match them, this one drops its ratio and stretches to the row height
+       its portrait neighbour sets — object-fit: cover takes the crop. */
+    .dn-cell[data-span='8'] {
+        --span: 8;
+        aspect-ratio: auto;
+    }
+}
+
+/* the photo sits in its own layer so parallax can move it inside the frame */
+.dn-cell-photo {
+    position: absolute;
+    inset: -8% 0;
+    will-change: transform;
+}
+
+.dn-cell-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: scale 0.9s var(--dn-ease);
+}
+
+.dn-cell button {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+    z-index: 1;
+}
+
+@media (hover: hover) {
+    .dn-cell:hover .dn-cell-photo img {
+        scale: 1.035;
+    }
+}
+
+/* ------------------------------------------------------------ full bleed */
+
+.dn-bleed {
+    position: relative;
+    display: grid;
+    align-items: end;
+    overflow: hidden;
+    isolation: isolate;
+    background: #15120f;
+}
+
+.dn-bleed[data-height='tall'] {
+    height: clamp(460px, 78vh, 900px);
+}
+
+.dn-bleed[data-height='full'] {
+    height: 100svh;
+}
+
+.dn-bleed-photo {
+    position: absolute;
+    /* over-sized so the parallax drift never exposes an edge */
+    inset: -9% 0;
+    z-index: -2;
+    will-change: transform;
+}
+
+.dn-bleed-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.dn-bleed[data-scrim='true']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.72) 0%, rgb(0 0 0 / 0.18) 55%, rgb(0 0 0 / 0.3) 100%);
+}
+
+.dn-bleed-copy {
+    position: relative;
+    padding-block: clamp(36px, 6vw, 92px);
+    color: #fff;
+    display: grid;
+    gap: 16px;
+    max-width: min(var(--dn-max), 100%);
+}
+
+.dn-bleed-copy .dn-eyebrow {
+    color: rgb(255 255 255 / 0.72);
+}
+
+.dn-bleed-quote {
+    font-family: var(--dn-display);
+    font-weight: 400;
+    font-size: clamp(26px, 3.6vw, 62px);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    color: #fff;
+    margin: 0;
+    max-width: 18ch;
+    text-wrap: balance;
+}
+
+/* lightbox */
+.dn-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    place-items: center;
+    background: rgb(12 10 11 / 0.94);
+    padding: clamp(16px, 4vw, 56px);
+    animation: dn-fade 0.25s var(--dn-ease);
+}
+
+.dn-lightbox img {
+    max-width: 100%;
+    max-height: 82svh;
+    object-fit: contain;
+    display: block;
+}
+
+.dn-lightbox figcaption {
+    margin-top: 18px;
+    text-align: center;
+    font-family: var(--dn-light);
+    font-size: 14px;
+    color: rgb(255 255 255 / 0.66);
+    max-width: 60ch;
+    margin-inline: auto;
+}
+
+.dn-lb-btn {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 0.28);
+    background: none;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.3s var(--dn-ease);
+}
+
+.dn-lb-btn:hover {
+    background: rgb(255 255 255 / 0.12);
+}
+
+.dn-lb-prev {
+    left: clamp(10px, 2vw, 34px);
+}
+.dn-lb-next {
+    right: clamp(10px, 2vw, 34px);
+}
+
+.dn-lb-close {
+    position: absolute;
+    top: clamp(12px, 2vw, 28px);
+    right: clamp(12px, 2vw, 28px);
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+}
+
+/* ----------------------------------------------------------------- story */
+
+/* .dn-section carries no inline padding, so this is already edge to edge —
+   no 100vw hack, which would otherwise overhang by the scrollbar width.
+   A grid rather than a fixed-height box: the copy sits in flow at the
+   bottom, so long text lengthens the band instead of spilling out of it. */
+.dn-story-photo {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: 100svh;
+    overflow: hidden;
+    isolation: isolate;
+    background: #15120f;
+    color: #fff;
+}
+
+/* The section opens straight onto the photo and closes onto another one, so
+   its own padding only piled onto the neighbours' — a full 150px of section
+   padding at each end, against a photo that needs almost none. */
+#story {
+    padding-top: 0;
+    padding-bottom: clamp(26px, 3.4vw, 56px);
+}
+
+.dn-story-photo-layer {
+    /* over-sized so the parallax drift never exposes an edge */
+    position: absolute;
+    inset: -8% 0;
+    z-index: -2;
+    will-change: transform;
+}
+
+/* A light wash over the whole frame, mostly to keep the ceiling from blowing
+   out against the header. The copy does not rely on this one. */
+.dn-story-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.34) 0%, rgb(0 0 0 / 0.12) 60%, rgb(0 0 0 / 0.26) 100%);
+}
+
+.dn-story-over {
+    position: relative;
+    display: grid;
+    gap: clamp(22px, 3vw, 40px);
+    padding-block: clamp(34px, 5vw, 76px);
+}
+
+/* The copy carries its own scrim, bled to the viewport edges by the parent's
+   overflow:hidden. Anchoring it here rather than to a percentage of the frame
+   is what makes it safe: when the columns stack on a narrow screen the copy
+   grows taller, and a frame-relative gradient would leave the top of it
+   sitting in the clear part of the image. This one always covers the text. */
+.dn-story-over::before {
+    content: '';
+    position: absolute;
+    left: -50vw;
+    right: -50vw;
+    top: calc(-1 * clamp(30px, 6vw, 90px));
+    bottom: -1px;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+        to top,
+        rgb(0 0 0 / 0.84) 0%,
+        rgb(0 0 0 / 0.78) 42%,
+        rgb(0 0 0 / 0.6) 72%,
+        rgb(0 0 0 / 0) 100%
+    );
+}
+
+@media (min-width: 900px) {
+    .dn-story-over {
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        align-items: end;
+        gap: clamp(40px, 6vw, 96px);
+    }
+}
+
+.dn-story-lead {
+    display: grid;
+    gap: 14px;
+    align-content: end;
+}
+
+.dn-story-lead .dn-eyebrow {
+    color: rgb(255 255 255 / 0.74);
+}
+
+.dn-story-lead .dn-display {
+    font-size: clamp(32px, 4.2vw, 62px);
+    color: #fff;
+    text-shadow: 0 1px 24px rgb(0 0 0 / 0.4);
+}
+
+.dn-story-cols {
+    display: grid;
+    align-content: end;
+}
+
+.dn-story-lead .dn-lede {
+    color: rgb(255 255 255 / 0.92);
+    margin-top: 4px;
+    max-width: 42ch;
+}
+
+.dn-proof {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 18px;
+    border-top: 1px solid rgb(255 255 255 / 0.24);
+    padding-top: clamp(18px, 2.2vw, 28px);
+}
+
+.dn-proof .dn-body {
+    font-size: 16px;
+    color: rgb(255 255 255 / 0.82);
+}
+
+.dn-proof .dn-link {
+    margin-top: 6px;
+    color: #fff;
+    border-bottom-color: rgb(255 255 255 / 0.4);
+}
+
+.dn-proof .dn-link:hover {
+    border-bottom-color: #fff;
+}
+
+/* ----------------------------------------------------------------- chefs */
+
+/* two portraits at half the shell width ran to ~880px tall each, which
+   dwarfed the story beside them — this keeps them to a readable card */
+/* Each chef is a portrait beside its own line rather than a card with a
+   caption under it — but the two sit side by side, not stacked: stacked, the
+   same treatment ran to roughly 860px for two names. */
+.dn-chefs {
+    list-style: none;
+    width: 100%;
+    margin: clamp(34px, 4vw, 60px) 0 0;
+    padding-top: clamp(24px, 3vw, 44px);
+    display: grid;
+    gap: clamp(22px, 3vw, 52px);
+    border-top: 1px solid var(--dn-rule);
+}
+
+.dn-chef {
+    display: grid;
+    grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+    gap: clamp(16px, 2vw, 28px);
+    /* top, not centre: one chef carries an extra line, and centring left the
+       two names sitting at different heights */
+    align-items: start;
+}
+
+@media (min-width: 900px) {
+    .dn-chefs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(30px, 4vw, 72px);
+    }
+
+    .dn-chef {
+        grid-template-columns: minmax(0, 168px) minmax(0, 1fr);
+    }
+}
+
+.dn-chef figure {
+    margin: 0;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--dn-paper-2);
+    position: relative;
+}
+
+.dn-chef figure img {
+    position: absolute;
+    inset: -7% 0;
+    height: 114%;
+    will-change: transform;
+}
+
+.dn-chef img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.dn-chef-copy {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    /* nudge the cap-height of the name onto the top edge of the frame */
+    padding-top: 2px;
+}
+
+.dn-chef-name {
+    font-family: var(--dn-display);
+    font-weight: 400;
+    font-size: clamp(20px, 1.7vw, 26px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--dn-ink);
+    margin: 0;
+}
+
+.dn-chef-role {
+    font-size: clamp(15px, 1.2vw, 17px);
+    line-height: 1.55;
+    color: var(--dn-body);
+    margin: 0;
+}
+
+.dn-chef-note {
+    font-family: var(--dn-demi);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    line-height: 1.6;
+    color: var(--dn-faint);
+    margin: 2px 0 0;
+}
+
+/* ---------------------------------------------------------------- figure */
+
+.dn-band {
+    position: relative;
+    height: clamp(300px, 46vw, 620px);
+    overflow: hidden;
+}
+
+.dn-band img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* paired rather than stacked: three full-width photos ran the column far
+   past the form, two columns keeps the two sides roughly level */
+/* ------------------------------------------------------------- texture */
+
+/* A damask printed over the white grounds at a whisper. The file is a
+   repeating tile; if it is missing the layer simply paints nothing. */
+.dn-textured {
+    position: relative;
+    isolation: isolate;
+}
+
+.dn-textured::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--dn-texture);
+    background-repeat: repeat;
+    background-size: clamp(380px, 34vw, 620px) auto;
+    opacity: var(--dn-texture-opacity, 0.05);
+}
+
+/* ------------------------------------------------------------ stat block */
+
+.dn-stat {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+}
+
+.dn-stat b {
+    font-family: var(--dn-display);
+    font-weight: 400;
+    font-size: clamp(54px, 6.5vw, 104px);
+    line-height: 0.82;
+    color: var(--dn-ink);
+    letter-spacing: -0.02em;
+}
+
+.dn-stat span {
+    font-family: var(--dn-demi);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--dn-muted);
+    max-width: 10ch;
+}
+
+/* ----------------------------------------------------------------- visit */
+
+.dn-visit-grid {
+    display: grid;
+    gap: clamp(28px, 4vw, 56px);
+    margin-top: clamp(28px, 4vw, 48px);
+}
+
+@media (min-width: 760px) {
+    .dn-visit-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.dn-detail dt {
+    font-family: var(--dn-demi);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--dn-muted);
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-top: 1px solid var(--dn-ink);
+    padding-top: 14px;
+}
+
+.dn-detail dd {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--dn-body);
+}
+
+.dn-detail ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* --------------------------------------------------------------- closing */
+
+.dn-closing {
+    position: relative;
+    min-height: clamp(420px, 60vw, 680px);
+    display: grid;
+    place-items: center;
+    text-align: center;
+    color: #fff;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.dn-closing-photo {
+    position: absolute;
+    inset: -8% 0;
+    z-index: -2;
+    will-change: transform;
+}
+
+.dn-closing-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.dn-closing::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(0 0 0 / 0.46);
+}
+
+.dn-closing-inner {
+    display: grid;
+    justify-items: center;
+    gap: clamp(26px, 3.4vw, 42px);
+    padding: var(--dn-gutter);
+}
+
+.dn-closing-sig {
+    width: clamp(190px, 26vw, 330px);
+    height: auto;
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.dn-footer {
+    background: var(--dn-paper);
+    border-top: 1px solid var(--dn-rule);
+    padding-block: clamp(34px, 4vw, 54px);
+}
+
+.dn-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.dn-footer a {
+    color: var(--dn-body);
+    text-decoration: none;
+}
+
+.dn-footer a:hover {
+    color: var(--dn-ink);
+}
+
+.dn-footer-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: clamp(16px, 2.4vw, 34px);
+    font-size: 15px;
+}
+
+.dn-footer-note {
+    font-size: 14px;
+    color: var(--dn-faint);
+    margin: 0;
+}
+
+/* --------------------------------------------------------- sticky mobile */
+
+.dn-dock {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 55;
+    display: none;
+    grid-template-columns: 1fr auto;
+    gap: 1px;
+    background: var(--dn-rule);
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: translateY(110%);
+    transition: transform 0.3s var(--dn-ease);
+}
+
+.dn-dock[data-show='true'] {
+    transform: none;
+}
+
+@media (max-width: 900px) {
+    .dn-dock {
+        display: grid;
+    }
+}
+
+.dn-dock a {
+    min-height: 58px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    font-family: var(--dn-demi);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.dn-dock-book {
+    background: var(--dn-ink);
+    color: #fff;
+}
+
+.dn-dock-call {
+    background: var(--dn-paper);
+    color: var(--dn-ink);
+    padding-inline: 26px;
+}
+
+/* ------------------------------------------------------------- reveal fx */
+
+[data-reveal] {
+    opacity: 0;
+    translate: 0 18px;
+}
+
+[data-reveal='in'] {
+    opacity: 1;
+    translate: 0;
+    transition:
+        opacity 0.8s var(--dn-ease),
+        translate 0.8s var(--dn-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-reveal],
+    [data-reveal='in'] {
+        opacity: 1;
+        translate: none;
+        transition: none;
+    }
+}
