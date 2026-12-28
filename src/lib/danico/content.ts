@@ -3,7 +3,7 @@
  * Content is carried over verbatim from the existing booking page.
  *
  * PHOTO BUDGET — 33 images, each used exactly once:
- *   hero · bleed · 3 menu tabs · 9 marquee · 9 gallery
+ *   hero · bleed · 3 menu tabs · 5 marquee · 4 kitchen marquee · 9 gallery
  *   story · 2 chefs · room bleed · events + 2 event column · visit · closing
  * One file is intentionally unused: dining-room-artworks-01.jpg repeats the
  * hero frame. Check the SCENE, not just the filename, before placing an image.
@@ -256,11 +256,23 @@ export const marquee: Shot[] = [
     { src: g('canapes-on-marble-01.jpg'), alt: 'Four canapes on small white ceramic pieces on white marble' },
     { src: g('filled-pasta-broth-01.jpg'), alt: 'Small filled pasta in a golden broth with mint leaves' },
     { src: g('breads-and-pastries-01.jpg'), alt: 'A white plate of small breads and buns with tall crisp tuiles' },
-    { src: g('egg-course-caviar-spoon-01.jpg'), alt: 'A hand spoons caviar onto a soft egg course' },
     { src: g('gold-bowl-course-01.jpg'), alt: 'A course in a gold filigree bowl set in a dark faceted dish' },
+    { src: g('crisp-nest-wavy-white-bowl-01.jpg'), alt: 'A crisp nest with red slices on a pale cream' }
+];
+
+/* The second strip, under the chefs. One plates budget split in two:
+ * these four show the kitchen at work, so they sit after the portraits
+ * rather than under the menu. Still no photograph used twice. */
+export const marqueeKitchen: Shot[] = [
+    { src: g('egg-course-caviar-spoon-01.jpg'), alt: 'A hand spoons caviar onto a soft egg course' },
     { src: g('sauce-pour-leaf-caviar-marble-01.jpg'), alt: 'Sauce poured beside a dark green leaf and caviar' },
-    { src: g('crisp-nest-wavy-white-bowl-01.jpg'), alt: 'A crisp nest with red slices on a pale cream' },
-    { src: g('green-course-from-above-01.jpg'), alt: 'Pink slices and dark dots on a green sauce, from above' },
+    {
+        src: g('green-course-from-above-01.jpg'),
+        alt: 'Pink slices and dark dots on a green sauce, from above',
+        /* the top 26% of this frame is an unlit band; in a 4/3 cell exactly
+           half the height survives, so anything under 52% shows it */
+        focus: '50% 62%'
+    },
     {
         src: g('canapes-table-for-two-01.jpg'),
         alt: 'A table set for two: canapes on small white dishes and a purple rose in a white vase',

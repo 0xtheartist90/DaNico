@@ -51,6 +51,19 @@
     }
 }
 
+/* height of the fixed booking dock, which only exists below 900px */
+:root {
+    --dn-dock-h: 58px;
+    /* the tallest a full-screen band can be and still be read in one go */
+    --dn-band-h: 100svh;
+}
+
+@media (max-width: 900px) {
+    :root {
+        --dn-band-h: calc(100svh - var(--dn-dock-h) - env(safe-area-inset-bottom));
+    }
+}
+
 /* ------------------------------------------------------------------ base */
 
 html {
@@ -120,7 +133,7 @@ html.dn-locked body {
 
 .dn-title {
     font-family: var(--dn-text);
-    font-size: clamp(21px, 2.3vw, 30px);
+    font-size: clamp(23px, 2.3vw, 30px);
     line-height: 1.25;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -625,13 +638,11 @@ html.dn-locked body {
         padding-block: clamp(20px, 5vw, 30px);
     }
 
-    .dn-hero {
-        min-height: auto;
-    }
-
+    /* The hero is a 1fr/auto grid, so it can carry the viewport height itself.
+       Putting 100svh on the inner row instead made the hero 100svh PLUS the
+       logo strip, which left the logos a full strip-height below the fold. */
     .dn-hero-inner {
-        min-height: 100svh;
-        padding-block: clamp(96px, 16vh, 150px) clamp(40px, 8vh, 70px);
+        padding-block: clamp(96px, 16vh, 150px) clamp(28px, 5vh, 56px);
     }
 
     .dn-accolade-row {
@@ -701,6 +712,17 @@ html.dn-locked body {
     }
     .dn-split[data-flip='true'] > :first-child {
         order: 2;
+    }
+}
+
+/* Stacked, the photo fell to the foot of the section and the address block
+   opened it. Lead with the room instead. Scoped to #visit: the private events
+   split also stacks, and there the copy belongs first, above the form.
+   DOM order is untouched, so the heading is still what a screen reader meets
+   first. */
+@media (max-width: 899px) {
+    #visit .dn-split .dn-figure {
+        order: -1;
     }
 }
 
@@ -879,21 +901,32 @@ html.dn-locked body {
     background: var(--dn-ink);
 }
 
-/* the three panels share one cell, so the tallest holds the height */
-.dn-menu-scroll {
-    display: grid;
-}
-
-.dn-menu-scroll > [role='tabpanel'] {
-    grid-area: 1 / 1;
-    align-self: start;
-    transition: opacity 0.45s var(--dn-ease);
-}
-
+/* The three panels share one cell so the tallest holds the height and nothing
+   below moves when a tab is clicked. Desktop only: on a phone that reserved
+   the prix fixe height for every tab, leaving ~800px of blank page under the
+   four dolci. There the panels size themselves and the tabs sit right above,
+   so the reflow is in view and reads as the page responding. */
 .dn-menu-scroll > [role='tabpanel'][data-on='false'] {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
+    display: none;
+}
+
+@media (min-width: 900px) {
+    .dn-menu-scroll {
+        display: grid;
+    }
+
+    .dn-menu-scroll > [role='tabpanel'] {
+        grid-area: 1 / 1;
+        align-self: start;
+        transition: opacity 0.45s var(--dn-ease);
+    }
+
+    .dn-menu-scroll > [role='tabpanel'][data-on='false'] {
+        display: block;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
 }
 
 .dn-groups {
@@ -981,6 +1014,12 @@ html.dn-locked body {
 
 /* --------------------------------------------------------------- marquee */
 
+/* the strip that closes the story section needs air between it and the chef
+   portraits above it — the one under the menu butts onto a heading and does not */
+#story .dn-marquee {
+    margin-top: clamp(28px, 4vw, 70px);
+}
+
 .dn-marquee {
     overflow: hidden;
     background: transparent;
@@ -993,10 +1032,6 @@ html.dn-locked body {
     animation: dn-marquee 110s linear infinite;
 }
 
-.dn-marquee[data-direction='rtl'] .dn-marquee-track {
-    animation-direction: reverse;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .dn-marquee-track,
     .dn-accolade-track {
@@ -1006,8 +1041,8 @@ html.dn-locked body {
 
 @keyframes dn-marquee {
     to {
-        /* exactly one copy of the row: the seam never shows */
-        transform: translate3d(-50%, 0, 0);
+        /* exactly one of the three copies: the seam never shows */
+        transform: translate3d(-33.3333%, 0, 0);
     }
 }
 
@@ -1088,6 +1123,16 @@ html.dn-locked body {
     aspect-ratio: 4 / 5;
 }
 
+/* Two columns and an odd number of frames: the last one would sit alone in
+   the left column with a hole beside it. Let it run the full width instead,
+   which closes the grid and gives the set a deliberate last beat. */
+@media (max-width: 759px) {
+    .dn-cell:last-child {
+        grid-column: 1 / -1;
+        aspect-ratio: 3 / 2;
+    }
+}
+
 @media (min-width: 760px) {
     .dn-grid {
         grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -1166,6 +1211,16 @@ html.dn-locked body {
 
 .dn-bleed[data-height='full'] {
     height: 100svh;
+}
+
+/* The booking dock is fixed over the foot of the screen, so a band of exactly
+   100svh can never be seen whole: its caption sits flush on the bottom edge,
+   which is the 58px the dock covers. Give that height back. The header is not
+   subtracted — it only ever overlaps the photograph, not the words. */
+@media (max-width: 900px) {
+    .dn-bleed[data-height='full'] {
+        height: var(--dn-band-h);
+    }
 }
 
 .dn-bleed-photo {
@@ -1295,7 +1350,8 @@ html.dn-locked body {
     position: relative;
     display: grid;
     align-items: end;
-    min-height: 100svh;
+    /* see .dn-bleed[data-height='full'] — same dock, same correction */
+    min-height: var(--dn-band-h);
     overflow: hidden;
     isolation: isolate;
     background: #15120f;
@@ -1337,24 +1393,32 @@ html.dn-locked body {
 }
 
 /* The copy carries its own scrim, bled to the viewport edges by the parent's
-   overflow:hidden. Anchoring it here rather than to a percentage of the frame
-   is what makes it safe: when the columns stack on a narrow screen the copy
-   grows taller, and a frame-relative gradient would leave the top of it
-   sitting in the clear part of the image. This one always covers the text. */
+   overflow:hidden. Anchoring it to the copy rather than to the frame is what
+   makes it safe: when the columns stack on a narrow screen the copy grows
+   taller, and a frame-relative gradient would leave the top of it in the clear
+   part of the image.
+   The fade is a fixed distance, not a percentage, for the same reason — as a
+   percentage it scaled with the copy, and on a phone the transparent top of
+   the gradient reached right over the eyebrow and heading, which measured
+   2.3:1 against white. It now clears before the copy starts: same token for
+   the offset and the fade length, so the two can never drift apart. */
+.dn-story-over {
+    --dn-story-fade: clamp(70px, 9vw, 110px);
+}
+
 .dn-story-over::before {
     content: '';
     position: absolute;
     left: -50vw;
     right: -50vw;
-    top: calc(-1 * clamp(30px, 6vw, 90px));
+    top: calc(-1 * var(--dn-story-fade));
     bottom: -1px;
     z-index: -1;
     pointer-events: none;
     background: linear-gradient(
         to top,
         rgb(0 0 0 / 0.84) 0%,
-        rgb(0 0 0 / 0.78) 42%,
-        rgb(0 0 0 / 0.6) 72%,
+        rgb(0 0 0 / 0.8) calc(100% - var(--dn-story-fade)),
         rgb(0 0 0 / 0) 100%
     );
 }
@@ -1438,11 +1502,17 @@ html.dn-locked body {
 
 .dn-chef {
     display: grid;
-    grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 140px) minmax(0, 1fr);
     gap: clamp(16px, 2vw, 28px);
     /* top, not centre: one chef carries an extra line, and centring left the
        two names sitting at different heights */
     align-items: start;
+}
+
+@media (min-width: 620px) {
+    .dn-chef {
+        grid-template-columns: minmax(0, 176px) minmax(0, 1fr);
+    }
 }
 
 @media (min-width: 900px) {
@@ -1452,7 +1522,7 @@ html.dn-locked body {
     }
 
     .dn-chef {
-        grid-template-columns: minmax(0, 168px) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 212px) minmax(0, 1fr);
     }
 }
 
@@ -1671,6 +1741,15 @@ html.dn-locked body {
     padding-block: clamp(34px, 4vw, 54px);
 }
 
+/* The dock is fixed over the foot of the page, so the last links in the footer
+   sat underneath it and could not be tapped. Must come after the rule above:
+   same specificity, and the base padding-block would otherwise win. */
+@media (max-width: 900px) {
+    .dn-footer {
+        padding-bottom: calc(var(--dn-dock-h) + env(safe-area-inset-bottom) + 18px);
+    }
+}
+
 .dn-footer-inner {
     display: flex;
     flex-wrap: wrap;
@@ -1686,6 +1765,22 @@ html.dn-locked body {
 
 .dn-footer a:hover {
     color: var(--dn-ink);
+}
+
+@media (max-width: 900px) {
+    /* standalone contact details, not links inside a sentence — give them a
+       real touch target rather than a 16px line of text */
+    .dn-detail dd a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .dn-footer-links a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
 }
 
 .dn-footer-links {

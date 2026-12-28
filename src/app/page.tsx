@@ -15,6 +15,7 @@ import {
     chefs,
     closing,
     eventPhotos,
+    marqueeKitchen,
     menuPhoto,
     privateEvents,
     roomPhoto,
@@ -174,6 +175,9 @@ const Page = () => (
                         ))}
                     </ul>
                 </div>
+
+                {/* the other half of the plates */}
+                <Marquee shots={marqueeKitchen} label='In the kitchen' />
             </section>
 
             {/* the room, full height, as the turn into private events */}

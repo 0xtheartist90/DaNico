@@ -11,7 +11,8 @@ import { ReactLenis } from 'lenis/react';
  * Lenis drives real scrollTop, so native scroll listeners (the header, the
  * pinned gallery, the parallax) stay in sync with it. In-page anchors are
  * handed to lenis.scrollTo so jumps glide instead of snapping, and the whole
- * thing is disabled for anyone who asked for reduced motion.
+ * thing is disabled for anyone who asked for reduced motion. Jumps are offset
+ * by the fixed header's height so the target never lands underneath it.
  */
 const SmoothScroll = ({ children }: { children: ReactNode }) => {
     const lenis = useRef<LenisRef>(null);
@@ -41,8 +42,16 @@ const SmoothScroll = ({ children }: { children: ReactNode }) => {
             if (!target) return;
 
             e.preventDefault();
+
+            // The header is fixed, so land the section below it rather than
+            // under it. scroll-margin-top cannot help here — lenis performs the
+            // jump itself and never consults it. Read the live token so the
+            // mobile and desktop header heights both come out right.
+            const headerH =
+                parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dn-header-h')) || 0;
+
             lenis.current?.lenis?.scrollTo(target as HTMLElement, {
-                offset: -1,
+                offset: -headerH,
                 duration: quiet ? 0 : 1.4
             });
             history.replaceState(null, '', id);
